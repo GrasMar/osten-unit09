@@ -875,17 +875,16 @@ function buildLiving() {
     box(OX0 + 0.12, OX1 - 0.15, OY0 + 0.12, OY1 - 0.16, 0.42, 0.46, fur, { r: 0.02 });
     box(OX0 + 0.2, OX1 - 0.2, OY0 - 0.04, OY0 + 0.02, 0.15, 0.44, fur, { r: 0.02 }); }
 
-  // Low coffee table between the sofa and the wall: black wood frame, smoked glass top, lower shelf (1.10 x 0.55 m)
-  { const blackWood = std({ map: MAT.walnut.map, color: 0x3a3836, roughness: 0.5 }, 0.3);
+  // Round coffee table (0.80 m) between the sofa and the wall: black wood ring and legs, smoked glass top, lower shelf
+  { const blackWood = std({ map: MAT.walnut.map, color: 0x3a3836, roughness: 0.5, side: THREE.DoubleSide }, 0.3);
     const glass = phys({ color: 0x5f6366, transparent: true, opacity: 0.38, roughness: 0.03, depthWrite: false }, 1.2);
-    const CX = 5.1, CY = 1.575, hx = 0.55, hy = 0.275, L = 0.05;
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) box(CX + sx * hx - (sx > 0 ? L : 0), CX + sx * hx + (sx < 0 ? L : 0), CY + sy * hy - (sy > 0 ? L : 0), CY + sy * hy + (sy < 0 ? L : 0), 0, 0.38, blackWood, { uv: 0.6 });
-    box(CX - hx + L, CX + hx - L, CY - hy, CY - hy + 0.03, 0.32, 0.38, blackWood, { uv: 0.6 }); box(CX - hx + L, CX + hx - L, CY + hy - 0.03, CY + hy, 0.32, 0.38, blackWood, { uv: 0.6 });
-    box(CX - hx, CX - hx + 0.03, CY - hy + L, CY + hy - L, 0.32, 0.38, blackWood, { uv: 0.6 }); box(CX + hx - 0.03, CX + hx, CY - hy + L, CY + hy - L, 0.32, 0.38, blackWood, { uv: 0.6 });
-    box(CX - hx + L, CX + hx - L, CY - hy + L, CY + hy - L, 0.08, 0.1, blackWood, { uv: 0.6 });
-    box(CX - hx, CX + hx, CY - hy, CY + hy, 0.38, 0.392, glass, { cast: false });
-    box(CX - 0.35, CX - 0.07, CY - 0.12, CY + 0.08, 0.1, 0.13, MAT.book2, { r: 0.004 }); box(CX - 0.33, CX - 0.09, CY - 0.1, CY + 0.06, 0.13, 0.155, MAT.book1, { r: 0.004 });
-    lathe([[0, 0], [0.05, 0], [0.1, 0.05], [0.11, 0.07]], MAT.ceramicBlack, CX + 0.22, CY + 0.04, 0.392); }
+    const CX = 4.98, CY = 1.45, R0 = 0.4;
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2, lx = CX + Math.cos(a) * (R0 - 0.07), ly = CY + Math.sin(a) * (R0 - 0.07); box(lx - 0.022, lx + 0.022, ly - 0.022, ly + 0.022, 0, 0.38, blackWood); }
+    cyl(CX, CY, R0 - 0.02, 0.32, 0.38, blackWood, { open: true, seg: 48 });                     // apron ring
+    cyl(CX, CY, R0 - 0.08, 0.08, 0.1, blackWood, { seg: 48 });                                  // lower shelf
+    cyl(CX, CY, R0, 0.38, 0.392, glass, { seg: 64, cast: false });                               // smoked glass top
+    box(CX - 0.12, CX + 0.1, CY - 0.1, CY + 0.08, 0.1, 0.13, MAT.book2, { r: 0.004 }); box(CX - 0.1, CX + 0.08, CY - 0.08, CY + 0.06, 0.13, 0.155, MAT.book1, { r: 0.004 });
+    lathe([[0, 0], [0.05, 0], [0.1, 0.05], [0.11, 0.07]], MAT.ceramicBlack, CX + 0.12, CY + 0.1, 0.392); }
 
   // Low walnut cabinet moved from the divider spot to the microcement wall, under the new TV
   box(3.45, 5.85, 0.006, 0.386, 0, 0.5, MAT.walnut, { uv: 0.8 });
@@ -922,17 +921,23 @@ function buildLiving() {
   box(3.925, 5.375, 0.012, 0.045, 0.85, 1.67, MAT.tv);
   box(3.875, 5.425, 0.006, 0.009, 0.8, 1.72, led(1.2), { cast: false });
 
-  // ===== Dining: round walnut table where the coffee table was, leather chairs tucked in, smoked glass pendant =====
-  const RX = 6.55, RY = 1.55;
-  cyl(RX, RY, 0.52, 0.72, 0.755, MAT.walnut, { seg: 64 });
-  cyl(RX, RY, 0.06, 0.02, 0.72, MAT.blackSteel, { seg: 20 });
-  cyl(RX, RY, 0.28, 0.0, 0.025, MAT.blackSteel, { seg: 40 });
-  for (const a of [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4]) chair(RX + 0.45 * Math.cos(a), RY + 0.45 * Math.sin(a), a, MAT.leather, MAT.blackSteel);
-  lathe([[0, 0], [0.04, 0], [0.05, 0.08], [0.03, 0.2], [0.035, 0.22]], MAT.ceramicBeige, RX, RY, 0.755);
-  cyl(RX, RY, 0.003, 1.72, H, MAT.blackSteel, { seg: 6, cast: false });
-  { const g = new THREE.Mesh(new THREE.SphereGeometry(0.17, 32, 24), phys({ color: 0x3a2a1e, transparent: true, opacity: 0.55, roughness: 0.1, depthWrite: false }, 0.9)); g.position.copy(P(RX, RY, 1.56)); scene.add(g);
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 12), led(10)); b.position.copy(P(RX, RY, 1.56)); scene.add(b); }
-  point(RX, RY, 1.5, 3.2);
+  // ===== Dining: black rectangular table (1.40 x 0.85 m), long side running toward the kitchen, chairs tucked in, two pendants =====
+  const TX = 6.55, TY = 1.55;
+  { const blackTop = std({ map: MAT.walnut.map, color: 0x2a2826, roughness: 0.45 }, 0.35);
+    box(TX - 0.425, TX + 0.425, TY - 0.7, TY + 0.7, 0.72, 0.755, blackTop, { r: 0.008, uv: 0.8, grainZ: true }); }
+  for (const dx of [-0.36, 0.36]) for (const dy of [-0.62, 0.62]) box(TX + dx - 0.025, TX + dx + 0.025, TY + dy - 0.025, TY + dy + 0.025, 0, 0.72, MAT.blackSteel);
+  for (const dy of [-0.62, 0.62]) box(TX - 0.335, TX + 0.335, TY + dy - 0.015, TY + dy + 0.015, 0.66, 0.72, MAT.blackSteel);
+  for (const y of [TY - 0.35, TY + 0.35]) { chair(TX - 0.285, y, Math.PI, MAT.leather, MAT.blackSteel); chair(TX + 0.285, y, 0, MAT.leather, MAT.blackSteel); }
+  lathe([[0, 0], [0.04, 0], [0.05, 0.08], [0.03, 0.2], [0.035, 0.22]], MAT.ceramicBeige, TX, TY, 0.755);
+  for (const y of [TY - 0.35, TY + 0.35]) {
+    cyl(TX, y, 0.003, 1.72, H, MAT.blackSteel, { seg: 6, cast: false });
+    const g = new THREE.Mesh(new THREE.SphereGeometry(0.15, 32, 24), phys({ color: 0x3a2a1e, transparent: true, opacity: 0.55, roughness: 0.1, depthWrite: false }, 0.9)); g.position.copy(P(TX, y, 1.57)); scene.add(g);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), led(10)); b.position.copy(P(TX, y, 1.57)); scene.add(b);
+    point(TX, y, 1.5, 2.0);
+  }
+
+  // Brown and black cowhide rug under the living coffee table
+  buildCowhide(4.95, 1.4, 0.8, 0.85, Math.PI / 2 + 0.08, [124, 80, 50], [22, 18, 16]);
 
   // Plant in a concrete planter, now between the TV cabinet and the bar cart
   cyl(6.55, 0.3, 0.2, 0.002, 0.46, MAT.concLight, { rTop: 0.22 });
@@ -941,6 +946,38 @@ function buildLiving() {
   spot(6.5, 3.5, 2.68, 6.4, 3.9, 0.9, 8, 0.6);
   spot(4.3, 3.6, 2.68, 4.3, 4.2, 1.1, 8, 0.5);
   rect(5.45, 0.12, 2.66, 5.45, 0.0, 1.6, 4.5, 0.06, 16);
+}
+
+// Cowhide rug: procedural hide texture (two colours) cut to a natural hide outline
+function makeCowhide(light, dark) {
+  const S = 1024, [c, g] = cnv(S, S), img = g.createImageData(S, S), d = img.data;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const n = fbm(x / S * 3 + 40, y / S * 3, 3, 5), t = smooth(0.47, 0.52, n), w = 0.92 + fbm(x / S * 24, y / S * 24, 24, 2) * 0.16, i = (y * S + x) * 4;
+    d[i] = (light[0] + (dark[0] - light[0]) * t) * w; d[i + 1] = (light[1] + (dark[1] - light[1]) * t) * w; d[i + 2] = (light[2] + (dark[2] - light[2]) * t) * w; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const R = rng(808);
+  for (let i = 0; i < 9000; i++) {
+    const x = R() * S, y = R() * S, l = 6 + R() * 14;
+    g.strokeStyle = R() < 0.5 ? `rgba(255,245,230,${0.03 + R() * 0.05})` : `rgba(0,0,0,${0.03 + R() * 0.06})`;
+    g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 3, y + l); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  return t;
+}
+function buildCowhide(cx, cy, hx, hy, rot, light, dark) {
+  const outline = [[0, 1], [0.22, 0.97], [0.34, 0.86], [0.55, 0.9], [0.95, 0.96], [0.86, 0.72], [0.6, 0.56], [0.63, 0.2], [0.6, -0.2], [0.63, -0.5], [0.86, -0.66], [1, -0.95],
+    [0.6, -0.86], [0.35, -0.9], [0.12, -1], [-0.12, -0.98], [-0.38, -0.88], [-0.62, -0.84], [-0.98, -0.97], [-0.84, -0.62], [-0.6, -0.48], [-0.63, -0.15], [-0.6, 0.22],
+    [-0.63, 0.55], [-0.88, 0.72], [-0.97, 0.93], [-0.55, 0.88], [-0.33, 0.84], [-0.2, 0.97]];
+  const pts = outline.map(([u, v]) => { const x = u * hx, y = v * hy; return new THREE.Vector3(cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot), 0); });
+  const shape = new THREE.Shape(new THREE.CatmullRomCurve3(pts, true, 'centripetal').getPoints(240).map((p) => new THREE.Vector2(p.x, p.y)));
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.006, bevelEnabled: false, curveSegments: 4 });
+  geo.rotateX(-Math.PI / 2); geo.translate(-OX, 0.01, OY);
+  const tex = makeCowhide(light, dark), span = 2.4;
+  tex.repeat.set(1 / span, 1 / span); tex.offset.set(-(cx - span / 2) / span, -(cy - span / 2) / span);
+  const hide = phys({ map: tex, roughness: 0.72, sheen: 0.6, sheenRoughness: 0.45, sheenColor: 0xc8b49c }, 0.15);
+  const edge = std({ color: 0x1e1814, roughness: 0.8 }, 0.05);
+  const m = new THREE.Mesh(geo, [hide, edge]); m.receiveShadow = true; scene.add(m);
 }
 
 // Bar cart from the owner's reference: oval chrome frame, flat chrome bands, two black glass shelves,
@@ -1216,7 +1253,7 @@ const KEYS = [
   { via: [7.3, 3.1, 1.55], vtgt: [7.0, 4.4, 1.3] },
   { name: 'Kitchen', sub: 'Wide', pos: [7.4, 1.1, 1.55], tgt: [6.3, 4.6, 1.35], fov: 56, hold: 3.6, drift: [7.45, 1.5, 1.55] },
   { name: 'Kitchen', sub: 'Glass cabinets and marble', pos: [7.05, 3.3, 1.5], tgt: [6.2, 4.7, 1.75], fov: 46, hold: 3.6, drift: [6.55, 3.38, 1.5] },
-  { name: 'Dining', sub: 'Round table', pos: [7.45, 3.5, 1.6], tgt: [6.45, 1.45, 1.0], fov: 55, hold: 3.2, drift: [7.2, 3.6, 1.6] },
+  { name: 'Dining', sub: 'Table', pos: [7.45, 3.5, 1.6], tgt: [6.45, 1.45, 1.0], fov: 55, hold: 3.2, drift: [7.2, 3.6, 1.6] },
   { via: [3.9, 3.5, 1.55], vtgt: [1.5, 2.0, 1.0] },
   { name: 'Bedroom', sub: 'Wide', pos: [3.25, 3.7, 1.5], tgt: [0.6, 1.5, 0.75], fov: 56, hold: 3.6, drift: [2.9, 3.75, 1.5] },
   { name: 'Bedroom', sub: 'Bedside', pos: [2.4, 2.75, 1.05], tgt: [0.25, 2.6, 0.95], fov: 44, hold: 3.2, drift: [2.2, 2.95, 1.05] },
