@@ -1001,7 +1001,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches, RAD = Math.PI / 180;
 
 // ---- quality level. A visit that never got past the start (the browser closed the page) begins one level lighter next time
 const GK = 'osten.level', guard = { get() { try { return JSON.parse(localStorage.getItem(GK)) || {}; } catch (_) { return {}; } }, set(o) { try { localStorage.setItem(GK, JSON.stringify(o)); } catch (_) {} } };
-let level = TOUCH || (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 1 : 0; { const g = guard.get(), old = g.at && Date.now() - g.at > 6048e5; if (g.s === 'boot' && !old) level = Math.max(level, g.l + 1); else if (g.s === 'ok' && !old) level = Math.max(level, g.l); } if (Q.has('level')) level = +Q.get('level');
+let level = TOUCH || (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 1 : 0; { const g = guard.get(), old = g.at && Date.now() - g.at > 6048e5; if (g.s === 'boot' && !old) level = Math.max(level, g.l + 1); else if (g.s === 'ok' && !old) level = Math.max(level, g.l); } if (Q.has('level')) level = +Q.get('level'); if (Q.has('video')) level = 3;
 const CAPS = [2.4e6, 1.15e6, 0.6e6], SITE = /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? '' : 'https://grasmar.github.io/osten-unit09/';
 
 // ---- shots. v = portrait framing, h = landscape framing. p camera, t target; p2, t2 end of the slow pan; f vertical field of view
@@ -1035,7 +1035,7 @@ const fovFor = (f) => { const as = W / H; if (as <= 1.6) return f; return Math.m
 // aerial framing: distance solved so the whole plan fits between the bars of the interface
 function air(kind) {
   const f = 34, as = W / H, tv = Math.tan(f * RAD / 2), cx = (BOX.x[0] + BOX.x[1]) / 2, cy = (BOX.y[0] + BOX.y[1]) / 2, topPx = H < 480 ? 18 : 84, botPx = H < 480 ? 62 : 150, use = Math.max(0.4, 1 - (topPx + botPx) / H), off = (botPx - topPx) / H;
-  const dir = portrait ? (kind === 'top' ? [-0.03, 0, 1] : [-0.36, -0.2, 0.92]) : (kind === 'top' ? [0, -0.03, 1] : [0.42, -0.86, 0.86]), d = V.norm(dir), F = V.mul(d, -1), R = V.norm(V.cross(F, [0, 0, 1])), U = V.cross(R, F), c = [cx, cy, 0.6], m = kind === 'top' ? 1 : portrait ? 0.92 : 0.8;
+  const dir = portrait ? (kind === 'top' ? [-0.03, 0, 1] : [-0.36, -0.2, 0.92]) : (kind === 'top' ? [0, -0.03, 1] : [0.42, -0.86, 0.86]), d = V.norm(dir), F = V.mul(d, -1), R = V.norm(V.cross(F, [0, 0, 1])), U = V.cross(R, F), c = [cx, cy, 0.6], m = kind === 'top' ? 1 : portrait ? 1.0 : 0.84;
   let r = 0; for (const x of BOX.x) for (const y of BOX.y) for (const z of [0, 2.7]) { const q = V.sub([x, y, z], c), a = Math.abs(V.dot(q, R)), b = Math.abs(V.dot(q, U)), e = V.dot(q, F); r = Math.max(r, a * 1.045 * m / (tv * as) - e, b * 1.03 * m / (tv * use) - e); }
   const t = V.add(c, V.mul(U, -off * r * tv)); return { p: V.add(t, V.mul(d, r)), t, f, r, d }; }
 function crom(pts, n = 14) { if (pts.length < 2) return { at: () => pts[0] }; const P = [], g = (i) => pts[clamp(i, 0, pts.length - 1)];
@@ -1164,7 +1164,7 @@ function loader(on, k) { const l = $('load'); if (on) { l.style.display = 'flex'
 function fail(e) { console.error(e); guard.set({ s: 'ok', l: 3, at: Date.now() }); video(true); }
 // ---- the same tour as a finished video: for sharing, and for any device that cannot run the live view
 function video(only) { stop(); closePanels(); const v = $('film'), n = innerWidth > innerHeight ? 'osten-horizontal.mp4' : 'osten-vertical.mp4'; $('cinema').classList.add('on'); $('cinema').classList.toggle('only', !!only); $('load').style.display = 'none'; if (v.dataset.n !== n) { v.dataset.n = n; v.poster = SITE + n.replace('.mp4', '.jpg'); v.src = SITE + n; } const p = v.play(); if (p) p.catch(() => {}); $('getfilm').href = SITE + n; }
-function closeVideo() { $('film').pause(); $('cinema').classList.remove('on'); if (level > 2 || !ready) { level = 2; guard.set({ s: 'ok', l: 2, at: Date.now() }); location.reload(); } else start(); }
+function closeVideo() { $('film').pause(); $('cinema').classList.remove('on'); if (level > 2 || !ready) { if (Q.has('video') || Q.has('level')) location.href = location.pathname; else { guard.set({ s: 'ok', l: 2, at: Date.now() }); location.reload(); } } else start(); }
 const pauseUI = () => new Promise((r) => { let d = 0; const f = () => { if (!d) { d = 1; r(); } }; requestAnimationFrame(() => setTimeout(f, 0)); setTimeout(f, 120); });
 async function boot() { guard.set({ s: 'boot', l: level, at: Date.now() }); DATA.tier = Math.min(level, 2); if (level > 1) STILL = 24; applyMood(); const info = await VIEW.init(cv, DATA, async (k) => { loader(true, k); await pauseUI(); }); lost = false; size(); ready = true; dirty = true; st.n = 0; cam = null; adapt = 0; tick(0); moving = true; draw(true); const l = $('load'); l.style.opacity = 0; setTimeout(() => (l.style.display = 'none'), 800); start(); clearTimeout(boot.t); boot.t = setTimeout(() => ready && guard.set({ s: 'ok', l: level, at: Date.now() }), 6000); return info; }
 async function main() { if (DBG) $('dbg').style.display = 'block'; if (Q.has('scale')) scale = +Q.get('scale'); if (Q.get('mood') === 'day') mood = 'day'; setupUI(); size(); if (level > 2) { video(true); return null; } const w = setTimeout(() => { if (!ready) $('slow').style.display = 'inline-block'; }, 9000); const i = await boot(); clearTimeout(w); return i; }
